@@ -1111,9 +1111,11 @@ pub fn fnv64(data: &[u8]) -> u64 {
 }
 
 fn cache_dir() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("NopBar").join("icons"))
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(PathBuf::from))
+        .map(|dir| dir.join("cache").join("icons"))
 }
-
 /// The end of every current cache file's name.
 const CACHE_SUFFIX: &str = "-pm.bgra";
 

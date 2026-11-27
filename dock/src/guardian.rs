@@ -250,11 +250,13 @@ fn prune_dumps(dir: &Path) -> std::io::Result<()> {
 }
 
 fn dump_dir() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(|local| PathBuf::from(local).join("NopBar").join("dumps"))
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(PathBuf::from))
+        .map(|dir| dir.join("dumps"))
 }
-
 fn write_hang_dump(process: OwnedHandle, pid: u32, stage: &str) -> Result<PathBuf, Box<dyn std::error::Error>> {
-    let dir = dump_dir().ok_or("LOCALAPPDATA is missing")?;
+    let dir = dump_dir().ok_or("unable to determine application directory")?;
     fs::create_dir_all(&dir)?;
     let time = SystemTime::now().duration_since(UNIX_EPOCH)?.as_micros();
     let path = dir.join(format!("{DUMP_PREFIX}{time:020}-{pid}-{stage}.dmp"));

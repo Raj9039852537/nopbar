@@ -1727,10 +1727,12 @@ impl Config {
 }
 
 pub fn app_dir() -> PathBuf {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("NopBar")
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(PathBuf::from))
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("data")
 }
-
 pub fn file() -> PathBuf {
     app_dir().join("config.json")
 }

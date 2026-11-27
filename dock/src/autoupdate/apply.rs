@@ -1105,7 +1105,7 @@ fn write_synced(p: &Path, text: &str) -> std::io::Result<()> {
 
 impl Journal {
     fn save(&self) -> Result<(), String> {
-        let p = journal_path().ok_or("no %LOCALAPPDATA%")?;
+        let p = journal_path().ok_or("unable to determine application directory")?;
         let text = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
         write_synced(&p, &text).map_err(|e| e.to_string())
     }

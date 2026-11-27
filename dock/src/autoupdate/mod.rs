@@ -54,9 +54,11 @@ const STALE: u64 = 30 * 60;
 
 /// %LOCALAPPDATA%\NopBar\updates
 pub fn updates_dir() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("NopBar").join("updates"))
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(PathBuf::from))
+        .map(|dir| dir.join("updates"))
 }
-
 /// A version string that is safe as a folder name (it already parsed).
 fn version_dir_name(v: &str) -> Option<String> {
     updates::Version::parse(v)?;
@@ -518,7 +520,7 @@ fn fail(v: &str, e: String) -> String {
 /// as it is). On success update.json says Ready.
 pub fn prepare(v: &str, dl: &updates::Download, kind: Kind) -> Result<PathBuf, String> {
     let name = version_dir_name(v).ok_or_else(|| format!("{v:?} is not a usable version"))?;
-    let root = updates_dir().ok_or("no %LOCALAPPDATA%")?;
+    let root = updates_dir().ok_or("unable to determine application directory")?;
     let dir = root.join(&name);
     std::fs::create_dir_all(&dir).map_err(|e| fail(v, format!("{}: {e}", dir.display())))?;
     set_phase(v, kind, Phase::Downloading, 0);
