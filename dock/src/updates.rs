@@ -1043,20 +1043,25 @@ pub fn toast_xml(title: &str, body: &str, url: &str, download: &str, later: &str
 /// The icon the toast shows, next to the app's other local data.
 fn icon_file() -> Option<PathBuf> {
     const ICON: &[u8] = include_bytes!("../../assets/brand/icon-256.png");
-let dir = Some(crate::config::app_dir())
+
+    let dir = crate::config::app_dir();
     let path = dir.join("icon.png");
+
     if std::fs::read(&path).ok().as_deref() != Some(ICON) {
         std::fs::create_dir_all(&dir).ok()?;
+
         let tmp = dir.join(format!("icon.png.{}.tmp", std::process::id()));
+
         std::fs::write(&tmp, ICON).ok()?;
+
         if std::fs::rename(&tmp, &path).is_err() {
             let _ = std::fs::remove_file(&tmp);
             return None;
         }
     }
+
     Some(path)
 }
-
 /// Registers the AppUserModelID toasts need (per user, no admin).
 pub(crate) fn register_aumid() -> Result<(), String> {
     use windows::core::{HSTRING, PCWSTR};
