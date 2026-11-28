@@ -54,10 +54,7 @@ const STALE: u64 = 30 * 60;
 
 /// %LOCALAPPDATA%\NopBar\updates
 pub fn updates_dir() -> Option<PathBuf> {
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(PathBuf::from))
-        .map(|dir| dir.join("updates"))
+    Some(crate::config::exe_dir().join("updates"))
 }
 /// A version string that is safe as a folder name (it already parsed).
 fn version_dir_name(v: &str) -> Option<String> {

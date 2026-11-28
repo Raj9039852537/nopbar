@@ -250,10 +250,7 @@ fn prune_dumps(dir: &Path) -> std::io::Result<()> {
 }
 
 fn dump_dir() -> Option<PathBuf> {
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(PathBuf::from))
-        .map(|dir| dir.join("dumps"))
+    Some(crate::config::exe_dir().join("dumps"))
 }
 fn write_hang_dump(process: OwnedHandle, pid: u32, stage: &str) -> Result<PathBuf, Box<dyn std::error::Error>> {
     let dir = dump_dir().ok_or("unable to determine application directory")?;

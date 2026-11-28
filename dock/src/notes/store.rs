@@ -708,13 +708,8 @@ pub fn rescue_dir() -> PathBuf {
     if let Some(d) = DIR.lock().ok().and_then(|d| d.clone()) {
         return d.join("rescue-local");
     }
-
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(PathBuf::from))
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("data")
-        .join("notes-recovery")
+    Some(crate::config::app_dir().join("updates"))
+		.join("notes-recovery")
 }
 
 /// Tests: the notes live in `d` instead.

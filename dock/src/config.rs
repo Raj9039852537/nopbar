@@ -1725,13 +1725,14 @@ impl Config {
         }
     }
 }
-
-pub fn app_dir() -> PathBuf {
+pub fn exe_dir() -> PathBuf {
     std::env::current_exe()
         .ok()
         .and_then(|exe| exe.parent().map(PathBuf::from))
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("data")
+}
+pub fn app_dir() -> PathBuf {
+    exe_dir().join("data")
 }
 pub fn file() -> PathBuf {
     app_dir().join("config.json")

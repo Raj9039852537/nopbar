@@ -1043,10 +1043,7 @@ pub fn toast_xml(title: &str, body: &str, url: &str, download: &str, later: &str
 /// The icon the toast shows, next to the app's other local data.
 fn icon_file() -> Option<PathBuf> {
     const ICON: &[u8] = include_bytes!("../../assets/brand/icon-256.png");
-    let dir = std::env::current_exe()
-        .ok()?
-        .parent()?
-        .join("data");
+let dir = Some(crate::config::app_dir())
     let path = dir.join("icon.png");
     if std::fs::read(&path).ok().as_deref() != Some(ICON) {
         std::fs::create_dir_all(&dir).ok()?;
